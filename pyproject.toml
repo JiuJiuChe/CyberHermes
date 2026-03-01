@@ -1,0 +1,33 @@
+[project]
+name = "cyberhermes"
+version = "0.1.0"
+description = "YouTube transcript/audio text extraction service"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "typer>=0.12.5",
+  "pydantic>=2.9.2",
+  "PyYAML>=6.0.2",
+  "feedparser>=6.0.11",
+  "youtube-transcript-api>=0.6.2",
+  "yt-dlp>=2025.2.19",
+  "faster-whisper>=1.1.0",
+  "python-dateutil>=2.9.0.post0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.3",
+  "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+cyberhermes = "cyberhermes.cli:app"
+
+[build-system]
+requires = ["hatchling>=1.26.3"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "auto"

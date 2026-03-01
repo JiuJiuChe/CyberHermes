@@ -1,0 +1,12 @@
+service:
+  timezone: UTC
+
+storage:
+  blob_root: ./data/blobs
+
+sources:
+  youtube:
+    transcript_languages: [zh-Hans, zh-CN, zh, en]
+    audio:
+      delete_after_success: true
+    channels: []
