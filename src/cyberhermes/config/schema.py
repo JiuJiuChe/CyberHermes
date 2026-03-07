@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class ServiceConfig(BaseModel):
@@ -31,8 +31,25 @@ class YouTubeSourceConfig(BaseModel):
     audio: YouTubeAudioConfig = Field(default_factory=YouTubeAudioConfig)
 
 
+class BilibiliAudioConfig(BaseModel):
+    delete_after_success: bool = True
+
+
+class BilibiliSourceConfig(BaseModel):
+    transcript_languages: list[str] = Field(default_factory=lambda: ["zh-CN", "zh", "en"])
+    audio: BilibiliAudioConfig = Field(default_factory=BilibiliAudioConfig)
+    cookie: str | None = None
+
+
 class SourcesConfig(BaseModel):
-    youtube: YouTubeSourceConfig
+    youtube: YouTubeSourceConfig | None = None
+    bilibili: BilibiliSourceConfig | None = None
+
+    @model_validator(mode="after")
+    def check_at_least_one_source(self):
+        if self.youtube is None and self.bilibili is None:
+            raise ValueError("At least one source must be configured: youtube or bilibili")
+        return self
 
 
 class AppConfig(BaseModel):

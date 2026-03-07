@@ -8,13 +8,17 @@ from zoneinfo import ZoneInfo
 import typer
 
 from cyberhermes.adapters.base import SourceItem
+from cyberhermes.adapters.bilibili.adapter import BilibiliAdapter
+from cyberhermes.adapters.bilibili.parse import parse_bilibili_video_id
 from cyberhermes.adapters.youtube.adapter import YouTubeAdapter
 from cyberhermes.adapters.youtube.rss import list_recent_videos
 from cyberhermes.config.schema import AppConfig, load_config
 
 app = typer.Typer(help="CyberHermes YouTube text extractor")
 youtube_app = typer.Typer(help="YouTube text extraction commands")
+bilibili_app = typer.Typer(help="Bilibili text extraction commands")
 app.add_typer(youtube_app, name="youtube-text")
+app.add_typer(bilibili_app, name="bilibili-text")
 
 
 @app.command("validate-config")
@@ -41,7 +45,16 @@ def parse_video_id(video_id: str | None, video_url: str | None) -> str:
 
 
 def _adapter(cfg: AppConfig) -> YouTubeAdapter:
-    return YouTubeAdapter(cfg, cfg.sources.youtube.channels)
+    youtube = cfg.sources.youtube
+    if youtube is None:
+        raise typer.BadParameter("youtube source not configured")
+    return YouTubeAdapter(cfg, youtube.channels)
+
+
+def _bilibili_adapter(cfg: AppConfig) -> BilibiliAdapter:
+    if cfg.sources.bilibili is None:
+        raise typer.BadParameter("bilibili source not configured")
+    return BilibiliAdapter(cfg)
 
 
 async def extract_text_by_video_id(cfg: AppConfig, video_id: str) -> str:
@@ -92,6 +105,22 @@ def youtube_channel(
         output_parts.append(f"===== VIDEO: {item.item_id} | {item.title} =====\n{text}\n")
 
     typer.echo("\n".join(output_parts).rstrip("\n"))
+
+
+@bilibili_app.command("video")
+def bilibili_video(
+    config: str = typer.Option(..., "--config"),
+    video_id: str | None = typer.Option(None, "--video-id"),
+    video_url: str | None = typer.Option(None, "--video-url"),
+) -> None:
+    cfg = load_config(config)
+    try:
+        resolved_video_id = parse_bilibili_video_id(video_id, video_url)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+    text = asyncio.run(_bilibili_adapter(cfg).extract_text_by_video_id(resolved_video_id))
+    typer.echo(text)
 
 
 if __name__ == "__main__":

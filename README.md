@@ -1,6 +1,6 @@
 # CyberHermes
 
-YouTube text extractor (transcript-first, Whisper fallback).
+Video text extractor (subtitle-first, Whisper fallback).
 
 ## Commands
 
@@ -10,28 +10,40 @@ Validate config:
 uv run cyberhermes validate-config --config config.yaml
 ```
 
-Extract one video by ID:
+Extract one YouTube video by ID:
 
 ```bash
 uv run cyberhermes youtube-text video --video-id <VIDEO_ID> --config config.yaml
 ```
 
-Extract one video by URL:
+Extract one YouTube video by URL:
 
 ```bash
 uv run cyberhermes youtube-text video --video-url "https://www.youtube.com/watch?v=<VIDEO_ID>" --config config.yaml
 ```
 
-Extract all channel videos in the last 24 hours:
+Extract all YouTube channel videos in the last 24 hours:
 
 ```bash
 uv run cyberhermes youtube-text channel --channel-id <CHANNEL_ID> --channel-name "<CHANNEL_NAME>" --config config.yaml --window-hours 24
 ```
 
+Extract one Bilibili video by ID (BV/av):
+
+```bash
+uv run cyberhermes bilibili-text video --video-id <BV_OR_AV_ID> --config config.yaml
+```
+
+Extract one Bilibili video by URL:
+
+```bash
+uv run cyberhermes bilibili-text video --video-url "https://www.bilibili.com/video/<BV_OR_AV_ID>" --config config.yaml
+```
+
 ## Behavior
 
-1. Try transcript first (language priority from config: default zh-Hans/zh-CN/zh/en).
-2. If transcript is unavailable, download audio and transcribe with Whisper.
+1. Try source subtitle first (language priority from config).
+2. If subtitle is unavailable, download audio and transcribe with Whisper.
 3. Return text as-is; no translation step.
-4. Save transcript text to `{blob_root}/youtube/transcripts/<video_id>.txt`.
+4. Save transcript text to `{blob_root}/{source}/transcripts/<video_id>.txt`.
 5. Delete downloaded audio after successful transcription when enabled.

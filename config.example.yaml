@@ -10,3 +10,10 @@ sources:
     audio:
       delete_after_success: true
     channels: []
+
+  bilibili:
+    transcript_languages: [zh-CN, zh, en]
+    audio:
+      delete_after_success: true
+    # optional: pass raw Cookie header string for restricted videos
+    cookie: null
