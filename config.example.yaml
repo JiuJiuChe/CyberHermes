@@ -10,3 +10,12 @@ sources:
     audio:
       delete_after_success: true
     channels: []
+
+  bilibili:
+    transcript_languages: [zh-CN, zh, en]
+    audio:
+      delete_after_success: true
+    # Option A: raw Cookie header string
+    cookie: null
+    # Option B (recommended): local file with raw Cookie header string
+    cookie_file: null

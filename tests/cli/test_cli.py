@@ -67,14 +67,22 @@ def test_cli_channel_mode_filters_24h_and_formats(monkeypatch, tmp_path):
         ),
     ]
 
-    async def fake_list(_channel_id, _channel_name):
-        return videos
+    async def fake_list_in_window(self, channel_id, channel_name, now, window_hours=24):
+        _ = (self, channel_id, channel_name, now, window_hours)
+        return [videos[0]]
 
-    async def fake_extract_item(_cfg, item):
+    async def fake_extract_item(self, item):
+        _ = self
         return f"text-{item.item_id}"
 
-    monkeypatch.setattr("cyberhermes.cli.list_channel_videos", fake_list)
-    monkeypatch.setattr("cyberhermes.cli.extract_text_for_item", fake_extract_item)
+    monkeypatch.setattr(
+        "cyberhermes.adapters.youtube.adapter.YouTubeAdapter.list_channel_videos_in_window",
+        fake_list_in_window,
+    )
+    monkeypatch.setattr(
+        "cyberhermes.adapters.youtube.adapter.YouTubeAdapter.extract_text_for_item",
+        fake_extract_item,
+    )
 
     runner = CliRunner()
     result = runner.invoke(
