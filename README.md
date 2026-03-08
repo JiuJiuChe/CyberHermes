@@ -58,4 +58,4 @@ uv run cyberhermes bilibili-text channel --space-url "https://space.bilibili.com
 5. Delete downloaded audio after successful transcription when enabled.
 
 
-Note: Some Bilibili channel APIs may trigger anti-bot checks. In that case set `sources.bilibili.cookie` in config to improve success rate.
+Note: Some Bilibili channel APIs may trigger anti-bot checks. You can set either `sources.bilibili.cookie` (raw cookie string) or `sources.bilibili.cookie_file` (path to a local file containing that raw cookie string). `cookie_file` is recommended to avoid putting sensitive values directly in config.

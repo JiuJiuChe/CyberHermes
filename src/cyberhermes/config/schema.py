@@ -39,6 +39,7 @@ class BilibiliSourceConfig(BaseModel):
     transcript_languages: list[str] = Field(default_factory=lambda: ["zh-CN", "zh", "en"])
     audio: BilibiliAudioConfig = Field(default_factory=BilibiliAudioConfig)
     cookie: str | None = None
+    cookie_file: str | None = None
 
 
 class SourcesConfig(BaseModel):

@@ -46,7 +46,28 @@ class BilibiliAdapter(VideoTextAdapterBase):
         cfg = self._bilibili_cfg()
         if cfg is None:
             return None
-        return getattr(cfg, "cookie", None)
+
+        cookie = getattr(cfg, "cookie", None)
+        if cookie:
+            return str(cookie).strip() or None
+
+        cookie_file = getattr(cfg, "cookie_file", None)
+        if not cookie_file:
+            return None
+
+        path = Path(cookie_file).expanduser()
+        if not path.exists():
+            raise RuntimeError(f"bilibili cookie_file not found: {path}")
+
+        content = path.read_text(encoding="utf-8").strip()
+        if not content:
+            return None
+
+        # Netscape cookie format isn't supported here; expect raw Cookie header string.
+        if "\t" in content and "# Netscape HTTP Cookie File" in content:
+            raise RuntimeError("bilibili cookie_file should contain raw Cookie header string, not Netscape format")
+
+        return content
 
     async def list_new_items(self, state: Any) -> list[SourceItem]:
         _ = state
