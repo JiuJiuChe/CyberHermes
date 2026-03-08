@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from abc import abstractmethod
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,10 @@ class VideoTextAdapterBase(SourceAdapter):
     async def transcribe_audio(self, video_id: str) -> tuple[str, str, Path]:
         raise NotImplementedError
 
+    @abstractmethod
+    async def list_channel_videos(self, channel_id: str, channel_name: str) -> list[SourceItem]:
+        raise NotImplementedError
+
     def blob_root(self) -> str:
         storage = getattr(self.config, "storage", None)
         if storage is not None and getattr(storage, "blob_root", None):
@@ -45,6 +50,18 @@ class VideoTextAdapterBase(SourceAdapter):
 
     def transcript_output_dir(self) -> Path:
         return Path(self.blob_root()) / self.source_type / "transcripts"
+
+    async def list_channel_videos_in_window(
+        self,
+        channel_id: str,
+        channel_name: str,
+        now: datetime,
+        window_hours: int = 24,
+    ) -> list[SourceItem]:
+        cutoff = now - timedelta(hours=window_hours)
+        videos = await self.list_channel_videos(channel_id, channel_name)
+        filtered = [video for video in videos if video.published_at >= cutoff]
+        return sorted(filtered, key=lambda item: item.published_at, reverse=True)
 
     async def fetch_content(self, item: SourceItem) -> RawContent:
         transcript = await self.fetch_transcript(item.item_id)

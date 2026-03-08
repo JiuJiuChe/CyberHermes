@@ -40,6 +40,15 @@ Extract one Bilibili video by URL:
 uv run cyberhermes bilibili-text video --video-url "https://www.bilibili.com/video/<BV_OR_AV_ID>" --config config.yaml
 ```
 
+Extract recent Bilibili channel videos (last 24h by default):
+
+```bash
+uv run cyberhermes bilibili-text channel --mid <MID> --up-name "<UP_NAME>" --config config.yaml --window-hours 24
+# or
+uv run cyberhermes bilibili-text channel --space-url "https://space.bilibili.com/<MID>/video" --up-name "<UP_NAME>" --config config.yaml --window-hours 24
+```
+
+
 ## Behavior
 
 1. Try source subtitle first (language priority from config).
@@ -47,3 +56,6 @@ uv run cyberhermes bilibili-text video --video-url "https://www.bilibili.com/vid
 3. Return text as-is; no translation step.
 4. Save transcript text to `{blob_root}/{source}/transcripts/<video_id>.txt`.
 5. Delete downloaded audio after successful transcription when enabled.
+
+
+Note: Some Bilibili channel APIs may trigger anti-bot checks. In that case set `sources.bilibili.cookie` in config to improve success rate.

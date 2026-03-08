@@ -6,6 +6,7 @@ from typing import Any
 
 from cyberhermes.adapters.base import NormalizedDocument, SourceItem
 from cyberhermes.adapters.bilibili.audio_fallback import transcribe_bilibili_audio
+from cyberhermes.adapters.bilibili.channel import list_recent_videos
 from cyberhermes.adapters.bilibili.subtitle import fetch_bilibili_subtitle
 from cyberhermes.adapters.video.base import VideoTextAdapterBase
 
@@ -50,6 +51,9 @@ class BilibiliAdapter(VideoTextAdapterBase):
     async def list_new_items(self, state: Any) -> list[SourceItem]:
         _ = state
         return []
+
+    async def list_channel_videos(self, channel_id: str, channel_name: str) -> list[SourceItem]:
+        return list_recent_videos(channel_id, up_name=channel_name, cookie=self._cookie())
 
     @staticmethod
     def make_source_item(video_id: str, url: str = "", title: str | None = None) -> SourceItem:

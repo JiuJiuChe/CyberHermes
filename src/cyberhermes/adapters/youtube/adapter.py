@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -51,18 +51,6 @@ class YouTubeAdapter(VideoTextAdapterBase):
 
     async def list_channel_videos(self, channel_id: str, channel_name: str) -> list[SourceItem]:
         return list_recent_videos(channel_id, channel_name)
-
-    async def list_channel_videos_in_window(
-        self,
-        channel_id: str,
-        channel_name: str,
-        now: datetime,
-        window_hours: int = 24,
-    ) -> list[SourceItem]:
-        cutoff = now - timedelta(hours=window_hours)
-        videos = await self.list_channel_videos(channel_id, channel_name)
-        filtered = [video for video in videos if video.published_at >= cutoff]
-        return sorted(filtered, key=lambda item: item.published_at, reverse=True)
 
     @staticmethod
     def make_source_item(video_id: str, url: str = "", title: str | None = None) -> SourceItem:
